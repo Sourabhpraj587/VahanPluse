@@ -1,0 +1,26 @@
+{
+ "real": false,
+ "source": "SYNTHETIC demo data (pipeline test only)",
+ "n_train": 47755,
+ "n_test": 12245,
+ "split": "held-out police forces",
+ "base_rate": 0.3591,
+ "q60": 0.37025455995935896,
+ "q90": 0.5807249110031271,
+ "bands": {
+  "GREEN": 0.2371,
+  "AMBER": 0.4901,
+  "RED": 0.698
+ },
+ "rf": {
+  "roc_auc": 0.7146,
+  "pr_auc": 0.5791,
+  "brier": 0.2001
+ },
+ "hgb": {
+  "roc_auc": 0.7142,
+  "pr_auc": 0.5793,
+  "brier": 0.1998
+ },
+ "majority_accuracy": 0.6409
+}
