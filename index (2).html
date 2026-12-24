@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VahanPulse | Check your driving risk</title>
+<meta name="description" content="Get a risk percentage for your driving conditions and see the reasons behind it.">
+<style>
+:root{--ink:#0b0b0b;--card:#f2f2f2;--mute:#666;--sky:#cdf6fa;--blue:#8a96ff;--peach:#ff9a6c;--c:#1f8f4e}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#fff;font:400 17px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif}.w{max-width:1040px;margin:auto;padding:0 20px}
+#bn{padding:10px 16px;font-size:14px;font-weight:600;text-align:center}#bn.d{background:#ffe3e0;color:#8a1f1f}#bn.r{background:#dcf7e6;color:#14502d}
+h1{font-size:clamp(44px,10vw,110px);font-weight:400;letter-spacing:-.035em;line-height:1;margin:26px 0 8px}h2{font-size:clamp(30px,5vw,52px);font-weight:400;letter-spacing:-.02em;margin:0 0 20px}h3{font-size:19px;font-weight:400;margin:0 0 4px}
+.lead{font-size:clamp(17px,2.2vw,22px);color:var(--mute);max-width:40ch;margin:0 0 18px}.band0{height:clamp(70px,12vw,130px);border-radius:26px;background:linear-gradient(90deg,var(--sky),var(--blue) 55%,var(--peach));margin:16px 0}
+.btn{display:inline-block;background:#000;color:#fff;border:0;border-radius:99px;padding:12px 28px;font:inherit;font-size:15px;cursor:pointer;text-decoration:none}.btn.g{background:#e4e4e4;color:#000}
+section{padding:46px 0 6px}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:780px){.two,.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:22px;padding:22px}.card p{margin:0;color:var(--mute);font-size:15px}
+label.l,legend{display:block;font-size:13px;color:var(--mute);margin:13px 0 4px;padding:0}select,input[type=text],input[type=email],input[type=number],textarea{width:100%;padding:9px 10px;border:1.5px solid #8a8a8a;border-radius:10px;font:inherit;font-size:15px;background:#fff}input[type=range]{width:100%}textarea{height:100px}
+.row{display:flex;gap:8px}.chk{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:15px}.chk input{width:18px;height:18px}
+#band{font-size:30px;font-weight:700;color:var(--c)}#pct{font-size:clamp(54px,9vw,84px);line-height:1;letter-spacing:-.03em;font-weight:400}
+.bar{height:10px;border-radius:9px;background:#ddd;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;background:var(--c);transition:width .4s}
+ul.why{margin:8px 0 0;padding-left:20px}ul.why li{margin-bottom:6px}.warn{background:#fff3e8;border-left:4px solid var(--peach);padding:10px 14px;border-radius:8px;margin:8px 0;font-size:15px}.m{color:var(--mute);font-size:14px}.stars{display:flex;gap:8px;flex-wrap:wrap}.stars label{background:#e4e4e4;border-radius:99px;padding:7px 16px;cursor:pointer;font-size:15px}.stars label:has(input:checked){background:#000;color:#fff}.stars input{position:absolute;opacity:0}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+footer{margin-top:60px;padding:70px 0 30px;background:linear-gradient(180deg,#fff,var(--sky) 45%,var(--peach));font-size:14px}
+</style></head><body>
+<div id="bn"></div>
+<header class="w"><h1>VahanPulse</h1><p class="lead">Know your driving risk, and why, before the road tells you.</p><a class="btn" href="#check">Check my risk</a> <a class="btn g" href="#feedback">Give feedback</a><div class="band0" aria-hidden="true"></div></header>
+<main class="w">
+<section id="check"><h2>Check your risk</h2><div class="two">
+<div class="card"><b>Your conditions</b>
+<label class="l" for="city">City (fills in live weather)</label><div class="row"><input type="text" id="city" placeholder="e.g. Chandigarh"><button class="btn" id="go" type="button">Fetch</button></div><div class="m" id="st"></div>
+<label class="l" for="wx">Weather</label><select id="wx"></select><label class="l" for="li">Light</label><select id="li"></select><label class="l" for="su">Road surface</label><select id="su"></select>
+<label class="l" for="ur">Area</label><select id="ur"></select><label class="l" for="ve">Vehicle</label><select id="ve"></select>
+<label class="l" for="lim">Speed limit of this road (km/h)</label><select id="lim"></select>
+<label class="l" for="cur">Your current speed (km/h)</label><div class="row"><input type="number" id="cur" min="0" max="200" placeholder="e.g. 70"><button class="btn g" id="gps" type="button">Use GPS</button></div><div class="m" id="gs"></div>
+<label class="chk"><input type="checkbox" id="ovl"> Vehicle is overloaded</label>
+<label class="l" for="age">Driver age: <b id="av">35</b></label><input id="age" type="range" min="17" max="80" value="35">
+<label class="l" for="hr">Hour of day (0-23)</label><input id="hr" type="number" min="0" max="23" value="12"></div>
+<div class="card" aria-live="polite"><b>Risk percentage</b><div id="pct"></div><div id="band"></div><div class="bar"><i id="fill"></i></div><div class="m" id="sub"></div>
+<h3 style="margin-top:16px">Why this risk</h3><ul class="why" id="why"></ul><div id="rules"></div><h3 style="margin-top:14px">What to do</h3><div id="adv"></div></div></div></section>
+<section id="features"><h2>Features</h2><div class="grid">
+<div class="card"><h3>Risk percentage</h3><p>A Random Forest gives the chance a crash would be serious or fatal.</p></div>
+<div class="card"><h3>GREEN, AMBER, RED</h3><p>A simple band with advice on what to do.</p></div>
+<div class="card"><h3>Reasons for high risk</h3><p>Shows which conditions push the risk up, such as speed, darkness or weather.</p></div>
+<div class="card"><h3>Live weather</h3><p>Type a city and weather, light and road surface fill in.</p></div>
+<div class="card"><h3>Speed check</h3><p>Enter your speed or use phone GPS to see if you are over the limit.</p></div>
+<div class="card"><h3>Overload warning</h3><p>Flags an overloaded vehicle as an extra risk.</p></div></div></section>
+<section id="feedback"><h2>Feedback</h2><form id="f" style="max-width:560px"><fieldset style="border:0;padding:0;margin:0"><legend>How useful is it?</legend><div class="stars"><label><input type="radio" name="rating" value="1" required>1</label><label><input type="radio" name="rating" value="2">2</label><label><input type="radio" name="rating" value="3">3</label><label><input type="radio" name="rating" value="4">4</label><label><input type="radio" name="rating" value="5">5</label></div></fieldset>
+<label class="l" for="msg">Your feedback</label><textarea id="msg" name="message" required></textarea><label class="l" for="nm">Name (optional)</label><input type="text" id="nm" name="name"><label class="l" for="em">Email (optional)</label><input type="email" id="em" name="email"><p><button class="btn">Send feedback</button></p></form>
+<div id="ok" class="card" hidden style="max-width:560px">Thank you. Your email app should open with your feedback ready to send. If it does not, write to <a class="em"></a>.</div></section></main>
+<footer><div class="w"><b>VahanPulse</b> &middot; <span id="foot"></span> <a class="em"></a></div></footer>
+<script src="model.js"></script>
+<script>
+const CFG={email:"you@example.com",formAction:""};
+const M=window.RISK_MODEL,C=M.cats,m=M.meta,$=i=>document.getElementById(i);
+const LAB={fine:"Clear",rain:"Rain",snow:"Snow",fog:"Fog",wind:"High winds",day:"Daylight",dark_lit:"Dark, street lights",dark_unlit:"Dark, no lights",dry:"Dry",wet:"Wet",snow_ice:"Snow / ice",urban:"Urban",rural:"Rural",two_wheeler:"Two-wheeler",car:"Car / taxi",bus_truck:"Bus / truck / van",other:"Other"};
+[["wx","weather"],["li","light"],["su","surface"],["ur","urban"],["ve","vehicle"]].forEach(([i,k])=>$(i).innerHTML=C[k].map((v,j)=>`<option value="${j}">${LAB[v]}</option>`).join(""));$("ve").value=1;
+$("lim").innerHTML=[30,40,50,60,70,80,100,120].map(v=>`<option${v==60?" selected":""}>${v}</option>`).join("");$("hr").value=new Date().getHours();
+const score=x=>M.trees.reduce((s,t)=>{let n=0;while(t.f[n]!==-2)n=x[t.f[n]]<=t.t[n]?t.l[n]:t.r[n];return s+t.p[n]},0)/M.trees.length;
+const vec=o=>[o.lim/1.609,o.age,o.hr,o.li,o.wx,o.su,o.ur,o.ve];
+const BI={lim:48,age:40,hr:12,li:0,wx:0,su:0,ur:0,ve:1};
+const FAC=[["lim","Road speed limit",o=>o.lim+" km/h"],["age","Driver age",o=>o.age],["hr","Time of day",o=>o.hr+":00"],["li","Light",o=>LAB[C.light[o.li]]],["wx","Weather",o=>LAB[C.weather[o.wx]]],["su","Road surface",o=>LAB[C.surface[o.su]]],["ur","Area",o=>LAB[C.urban[o.ur]]],["ve","Vehicle",o=>LAB[C.vehicle[o.ve]]]];
+$("bn").className=m.real?"r":"d";$("bn").textContent=m.real?`Model trained on ${m.n_train.toLocaleString()} real crashes (${m.source}). Not validated for India.`:`DEMO MODEL: ${m.source}. The percentages are not real-world findings.`;
+const ADV={GREEN:"Conditions look comparatively safe. Keep to the speed limit and keep a safe distance.",AMBER:"Raised risk. Slow down, increase your following distance and stay alert.",RED:"High risk. Slow down a lot, avoid overtaking, and delay the trip if you can."};
+function run(){const o={lim:+$("lim").value,age:+$("age").value,hr:+$("hr").value,li:+$("li").value,wx:+$("wx").value,su:+$("su").value,ur:+$("ur").value,ve:+$("ve").value};$("av").textContent=o.age;
+ const p=score(vec(o)),b=p>=m.q90?"RED":p>=m.q60?"AMBER":"GREEN";document.documentElement.style.setProperty("--c",{RED:"#d12f2f",AMBER:"#c98500",GREEN:"#1f8f4e"}[b]);
+ $("pct").textContent=(p*100).toFixed(0)+"%";$("band").textContent=b+" RISK";$("fill").style.width=Math.min(100,p*100)+"%";
+ $("sub").textContent=`Modelled chance a crash under these conditions is serious or fatal. That is ${(p/m.base_rate).toFixed(2)}x the average crash.`;
+ const r=FAC.map(([k,n,f])=>[k,n,f,p-score(vec({...o,[k]:BI[k]}))]).filter(x=>x[3]>=.015).sort((a,b)=>b[3]-a[3]).slice(0,4);
+ $("why").innerHTML=r.length?r.map(([k,n,f,d])=>`<li><b>${n}: ${f(o)}</b> adds about ${(d*100).toFixed(0)} points compared with a safe baseline.</li>`).join(""):"<li>No single condition stands out. Your conditions are close to the safe baseline.</li>";
+ const cur=+$("cur").value,w=[];if(cur>0&&cur>o.lim*1.1)w.push(`<b>Over the speed limit</b> by ${Math.round(cur-o.lim)} km/h. Over-speeding was linked to 71.2% of road deaths in India in 2022 (MoRTH).`);
+ if($("ovl").checked)w.push("<b>Overloaded vehicle.</b> It needs a longer distance to stop and is harder to control. This is not part of the model, so the real risk is likely higher than shown.");
+ $("rules").innerHTML=w.map(t=>`<div class="warn">${t}</div>`).join("");$("adv").textContent=ADV[b]}
+document.querySelectorAll("#check select,#check input").forEach(e=>e.addEventListener("input",run));
+$("go").onclick=async()=>{const q=$("city").value.trim();if(!q)return;$("st").textContent="Looking up...";
+ try{const g=(await(await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1`)).json()).results?.[0];if(!g)return $("st").textContent="City not found";
+ const w=(await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=weather_code,wind_speed_10m,is_day&timezone=auto`)).json()).current,c=w.weather_code;
+ let k="fine";if(c==45||c==48)k="fog";else if(c>=71&&c<=77||c==85||c==86)k="snow";else if(c>=51&&c<=67||c>=80&&c<=82||c>=95)k="rain";else if(w.wind_speed_10m>=45)k="wind";
+ $("wx").value=C.weather.indexOf(k);$("su").value=C.surface.indexOf(k=="snow"?"snow_ice":k=="rain"?"wet":"dry");$("li").value=w.is_day?0:Math.max(1,+$("li").value);$("hr").value=+w.time.slice(11,13);
+ $("st").textContent=`${g.name}: ${LAB[k]} now (live, Open-Meteo)`;run()}catch(e){$("st").textContent="Live weather unavailable. Set it manually."}};
+$("gps").onclick=()=>{if(!navigator.geolocation)return $("gs").textContent="GPS not supported here";$("gs").textContent="Waiting for GPS...";
+ navigator.geolocation.watchPosition(p=>{if(p.coords.speed==null)return $("gs").textContent="Speed not available. Try on a moving phone.";$("cur").value=Math.round(p.coords.speed*3.6);$("gs").textContent="Speed from GPS";run()},()=>$("gs").textContent="GPS permission denied",{enableHighAccuracy:true})};
+$("foot").textContent=`Random Forest (60 trees), ROC-AUC ${m.rf.roc_auc}, trained on UK data, so not validated for India. Estimates severity if a crash happens, not whether one will. Educational prototype. Weather: Open-Meteo (non-commercial use). `;
+document.querySelectorAll(".em").forEach(e=>{e.textContent=CFG.email;e.href="mailto:"+CFG.email});
+$("f").onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+ if(CFG.formAction){try{await fetch(CFG.formAction,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(d)})}catch(_){}}
+ else location.href="mailto:"+CFG.email+"?subject="+encodeURIComponent("Feedback ("+d.rating+"/5)")+"&body="+encodeURIComponent(d.message+"\n\nFrom: "+(d.name||"-")+" "+(d.email||""));e.target.hidden=true;$("ok").hidden=false};
+run();
+</script></body></html>
